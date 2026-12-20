@@ -27,7 +27,8 @@ function hasManualToc(body: HTMLElement) {
 
 function isGeneratedList(block: Element) {
   const [label, list] = Array.from(block.children);
-  if (block.children.length !== 2 || label.tagName !== 'STRONG' || list.tagName !== 'UL') return false;
+  // Tistory serializes a strong label as b when saving a post.
+  if (block.children.length !== 2 || !label.matches('strong, b') || list.tagName !== 'UL') return false;
   if (block.querySelector('img,video,iframe,table,figure')) return false;
   const links = Array.from(list.querySelectorAll('li > a[href^="#"]'));
   const expected = label.textContent + links.map(link => link.textContent).join('');

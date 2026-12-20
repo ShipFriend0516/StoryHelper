@@ -65,3 +65,17 @@ test('주석과 맨 위로 이동 링크만 있는 글에도 목차를 추가한
   updateToc(document);
   expect(document.querySelectorAll('.storyhelper-toc')).toHaveLength(1);
 });
+
+test('티스토리에서 비공개 저장 후 b 태그로 복원된 목차를 제자리에서 갱신한다', () => {
+  vi.spyOn(chrome.i18n, 'getMessage').mockReturnValue('목차');
+  document.body.innerHTML = `
+    <p>소개</p>
+    <div class="storyhelper-toc" data-storyhelper="toc"><b>목차</b>
+      <ul data-ke-list-type="disc"><li><a href="#trip" data-mce-href="#trip">여행</a></li></ul>
+    </div>
+    <h2 id="trip" data-ke-size="size26">제주 올레길 걷기</h2>`;
+  updateToc(document);
+  expect(document.querySelectorAll('[data-storyhelper="toc"]')).toHaveLength(1);
+  expect(document.querySelector('p + .storyhelper-toc a').textContent).toBe('제주 올레길 걷기');
+  expect(document.querySelector('a').getAttribute('href')).toBe('#trip');
+});
