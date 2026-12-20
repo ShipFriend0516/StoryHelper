@@ -77,7 +77,8 @@ describe('기능 초기화', () => {
     document.body.insertAdjacentHTML('afterbegin', '<button id="mceu_18">기존 도구</button>');
     vi.mocked(chrome.storage.local.get).mockImplementation(async () => ({ ...settings, func_6: undefined }));
     await import('./index');
-    await vi.waitFor(() => expect(document.querySelector('#sh-toc button')).toBeTruthy());
+    await vi.waitFor(() => expect(document.querySelector('#sh-toc button svg')).toBeTruthy());
+    expect(document.querySelector('#sh-toc button').getAttribute('aria-label')).toBe('feature_toc');
   });
 
   // 공통 설정 조회로 바꿔도 미설정 기능은 활성화되고 명시적으로 끈 기능은 표시되지 않아야 함.

@@ -1,3 +1,4 @@
+import { TableOfContents } from './components/SVG';
 import { getEditorDocument, getEditorToolbarAnchor } from '@root/utils/dom/utilDOM';
 import { createToolbarButton } from '@pages/content/util/toolbar';
 import { isFeatureEnabled } from '@src/shared/utils/features';
@@ -89,7 +90,7 @@ export default async function tableOfContents() {
   if (!anchor || document.getElementById('sh-toc')) return;
   const button = createToolbarButton(anchor, {
     id: 'sh-toc',
-    icon: chrome.i18n.getMessage('toc_label'),
+    icon: TableOfContents,
     tooltip: chrome.i18n.getMessage('feature_toc'),
     onClick: () => {
       const post = getEditorDocument();
@@ -98,5 +99,7 @@ export default async function tableOfContents() {
       if (message) window.alert(chrome.i18n.getMessage(message));
     },
   });
-  button.querySelector('button').type = 'button';
+  const control = button.querySelector('button');
+  control.type = 'button';
+  control.setAttribute('aria-label', chrome.i18n.getMessage('feature_toc'));
 }
