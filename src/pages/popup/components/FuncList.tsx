@@ -40,7 +40,7 @@ const FuncList = () => {
               <input
                 type="checkbox"
                 id={checkboxId}
-                checked={checkedList[func.key] || false}
+                checked={checkedList[func.key] !== false}
                 onChange={event => onChangeCheckBox(event, func.key)}
                 aria-label={getMessage('aria_feature_toggle', [func.name])}
               />

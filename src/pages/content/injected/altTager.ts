@@ -10,13 +10,11 @@ async function altTager() {
   if (!menu) return;
   const altTagerClickHandler = () => {
     const userInput = window.prompt(chrome.i18n.getMessage('prompt_alt_tag_bulk_edit'), altTag);
-    altTag = userInput || '';
-    if (userInput !== null) {
-      const post = getEditorDocument();
-      if (!post?.body) return;
-      const imgs: HTMLImageElement[] = getEditorImages(post);
-      imgs.forEach(img => (img.alt = userInput));
-    }
+    if (!userInput?.trim()) return;
+    const post = getEditorDocument();
+    if (!post?.body) return;
+    altTag = userInput.trim();
+    getEditorImages(post).forEach(img => (img.alt = altTag));
   };
 
   createToolbarButton(menu, {

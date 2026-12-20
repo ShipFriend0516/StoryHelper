@@ -51,12 +51,9 @@ const checkSEO = async () => {
   alertBox.title = chrome.i18n.getMessage('seo_checking_tooltip');
   document.body.appendChild(alertBox);
 
+  let highlight: Animation | undefined;
+  const lastTargets = new Map<string, Element>();
   const checkSEOOptimize = async () => {
-    // 검증 실행
-    const taggedArr = checkImgAltTags(post);
-    const h1Status = checkH1Tag(post);
-    const fixedImageHeight = checkFixedImageHeight(post);
-    const errors = [];
     const isEditorEmpty =
       post.body.textContent?.trim().length === 0 &&
       post.body.getElementsByTagName('img').length === 0 &&
@@ -64,31 +61,39 @@ const checkSEO = async () => {
 
     if (isEditorEmpty) {
       alertBox.style.visibility = 'hidden';
+      alertBox.replaceChildren();
+      lastTargets.clear();
       hasCountedSuccessThisSession = false;
       return;
     }
 
-    if (taggedArr.includes(false)) {
-      errors.push(chrome.i18n.getMessage('seo_missing_alt'));
+    const issues = findIssues(post);
+    for (const [key, target] of lastTargets) {
+      if (!issues.some(issue => issue.key === key && issue.targets.includes(target))) lastTargets.delete(key);
     }
-    if (h1Status === 'multiple') {
-      errors.push(chrome.i18n.getMessage('seo_multiple_h1'));
-    }
-    if (!fixedImageHeight) {
-      errors.push(chrome.i18n.getMessage('seo_fixed_image_height'));
-    }
-    if (errors.length > 0) {
+    if (issues.length) {
       alertBox.style.visibility = 'visible';
-      alertBox.innerHTML = errors
-        .map(
-          error => `
-        <div style="display: flex; align-items: center; gap: 8px;">
-          ${NOT_OPTIMIZED_SVG}
-          <span>${error}</span>
-        </div>
-      `,
-        )
-        .join('');
+      alertBox.replaceChildren();
+      for (const { key, targets } of issues) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.style.cssText =
+          'display:flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:3px 0;text-decoration:underline;text-underline-offset:3px';
+        button.innerHTML = NOT_OPTIMIZED_SVG;
+        button.append(chrome.i18n.getMessage(key) + ' (' + targets.length + ')');
+        button.title = chrome.i18n.getMessage('seo_jump');
+        button.onclick = () => {
+          // Recheck before jumping: edits can arrive during the debounce window.
+          const current = findIssues(post).find(issue => issue.key === key);
+          if (!current) return;
+          const previous = current.targets.indexOf(lastTargets.get(key));
+          const target = current.targets[(previous + 1) % current.targets.length];
+          lastTargets.set(key, target);
+          highlight?.cancel();
+          highlight = focusIssue(post, target);
+        };
+        alertBox.append(button);
+      }
       alertBox.style.background = NOT_OPTIMIZED_BG;
       alertBox.style.borderColor = NOT_OPTIMIZED_BORDER;
       alertBox.style.color = '#c62828';
@@ -120,40 +125,42 @@ const checkSEO = async () => {
   };
 
   checkSEOOptimize();
-  post.addEventListener('input', debounce(checkSEOOptimize, 2000));
-
-  // MutationObserver로 DOM 변경 감지 (임시저장 복구 등)
-  const observer = new MutationObserver(debounce(checkSEOOptimize, 2000));
+  const scheduleCheck = debounce(checkSEOOptimize, 300);
+  post.addEventListener('input', scheduleCheck);
+  const observer = new MutationObserver(scheduleCheck);
   observer.observe(post.body, {
     childList: true,
     subtree: true,
     characterData: true,
+    attributeFilter: ['alt', 'height'],
   });
 };
 
-const checkImgAltTags = (post: Document) => {
-  const imgs: HTMLImageElement[] = getEditorImages(post);
-  const altTags = Array(imgs.length).fill(false);
-  imgs.forEach(img => {
-    altTags[imgs.indexOf(img)] = img.hasAttribute('alt');
-  });
-  return altTags;
-};
+export function findIssues(post: Document) {
+  const images = getEditorImages(post);
+  const headings = Array.from(post.body.querySelectorAll('h2'));
+  const issues: { key: string; targets: Element[] }[] = [
+    { key: 'seo_missing_alt', targets: images.filter(img => !img.alt.trim()) },
+    { key: 'seo_multiple_h1', targets: headings.slice(1) },
+    { key: 'seo_fixed_image_height', targets: images.filter(img => !img.hasAttribute('height') || img.height <= 0) },
+  ];
+  return issues.filter(issue => issue.targets.length);
+}
 
-type H1CheckResult = 'empty' | 'ok' | 'multiple';
-
-const checkH1Tag = (post: Document): H1CheckResult => {
-  const h2Tags: HTMLHeadingElement[] = Array.from(post.body.getElementsByTagName('h2'));
-  if (h2Tags.length === 0) return 'empty';
-  if (h2Tags.length === 1) return 'ok';
-  return 'multiple';
-};
-
-const checkFixedImageHeight = (post: Document) => {
-  const imgs: HTMLImageElement[] = getEditorImages(post);
-
-  if (imgs.length === 0) return true;
-  return imgs.every(img => img.hasAttribute('height') && img.height > 0);
-};
+function focusIssue(post: Document, target: Element) {
+  post.body.focus({ preventScroll: true });
+  const range = post.createRange();
+  if (target.tagName === 'IMG') {
+    range.selectNode(target);
+  } else {
+    range.selectNodeContents(target);
+    range.collapse(true);
+  }
+  const selection = post.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  target.scrollIntoView({ block: 'center', inline: 'nearest' });
+  return target.animate?.([{ outline: '3px solid #c62828' }, { outline: '3px solid transparent' }], 1500);
+}
 
 export default checkSEO;
