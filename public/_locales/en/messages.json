@@ -1,4 +1,16 @@
 {
+  "toc_label": {
+    "message": "TOC"
+  },
+  "feature_toc": {
+    "message": "Create or update table of contents"
+  },
+  "toc_exists": {
+    "message": "An existing table of contents was found. No changes made."
+  },
+  "toc_empty": {
+    "message": "Add a heading first."
+  },
   "seo_jump": {
     "message": "Go to issue"
   },

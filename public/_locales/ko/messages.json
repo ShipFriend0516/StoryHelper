@@ -1,4 +1,16 @@
 {
+  "toc_label": {
+    "message": "목차"
+  },
+  "feature_toc": {
+    "message": "목차 생성 및 갱신"
+  },
+  "toc_exists": {
+    "message": "이미 목차가 있어 본문을 변경하지 않았습니다."
+  },
+  "toc_empty": {
+    "message": "제목1, 제목2 또는 제목3을 먼저 입력하세요."
+  },
   "seo_jump": {
     "message": "문제 위치로 이동"
   },
