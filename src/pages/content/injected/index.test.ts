@@ -89,12 +89,14 @@ describe('기능 초기화', () => {
     image.dataset.originWidth = '800';
     image.dataset.originHeight = '600';
     editorDocument.body.appendChild(image);
-    vi.spyOn(window, 'prompt').mockReturnValueOnce('이미지 설명').mockReturnValueOnce('400');
+    vi.spyOn(window, 'prompt').mockReturnValueOnce('이미지 설명').mockReturnValueOnce('   ').mockReturnValueOnce('400');
 
     await import('./index');
 
     await vi.waitFor(() => expect(screen.getAllByRole('button')).toHaveLength(3));
     const [, altButton, resizeButton] = screen.getAllByRole('button');
+    altButton.click();
+    expect(image.alt).toBe('이미지 설명');
     altButton.click();
     expect(image.alt).toBe('이미지 설명');
     resizeButton.click();

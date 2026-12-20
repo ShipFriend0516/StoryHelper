@@ -1,4 +1,7 @@
 {
+  "seo_jump": {
+    "message": "문제 위치로 이동"
+  },
   "extensionName": {
     "description": "확장프로그램 이름",
     "message": "StoryHelper - 티스토리 글쓰기 생산성 툴 | 티스토리 확장프로그램"
@@ -273,7 +276,7 @@
   },
   "seo_missing_alt": {
     "description": "Alt 속성 누락 SEO 메시지",
-    "message": "Alt 속성이 없는 이미지가 있습니다."
+    "message": "대체 텍스트가 없거나 비어 있습니다."
   },
   "seo_multiple_h1": {
     "description": "제목1 중복 SEO 메시지",
