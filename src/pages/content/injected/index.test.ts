@@ -2,7 +2,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { createEditor } from '@root/test-utils/editor';
 
-const settings = { func_0: false, func_1: true, func_2: true, func_3: true, func_4: false, func_5: false };
+const settings = {
+  func_0: false,
+  func_1: true,
+  func_2: true,
+  func_3: true,
+  func_4: false,
+  func_5: false,
+  func_6: false,
+};
 
 beforeEach(() => {
   vi.resetModules();
@@ -65,6 +73,14 @@ describe('기능 초기화', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
+  test('기존 설치에서 목차 설정이 없으면 기본으로 표시한다', async () => {
+    document.body.insertAdjacentHTML('afterbegin', '<button id="mceu_18">기존 도구</button>');
+    vi.mocked(chrome.storage.local.get).mockImplementation(async () => ({ ...settings, func_6: undefined }));
+    await import('./index');
+    await vi.waitFor(() => expect(document.querySelector('#sh-toc button svg')).toBeTruthy());
+    expect(document.querySelector('#sh-toc button').getAttribute('aria-label')).toBe('feature_toc');
+  });
+
   // 공통 설정 조회로 바꿔도 미설정 기능은 활성화되고 명시적으로 끈 기능은 표시되지 않아야 함.
   test.each([
     { enabled: undefined, buttons: 3 },
@@ -89,12 +105,14 @@ describe('기능 초기화', () => {
     image.dataset.originWidth = '800';
     image.dataset.originHeight = '600';
     editorDocument.body.appendChild(image);
-    vi.spyOn(window, 'prompt').mockReturnValueOnce('이미지 설명').mockReturnValueOnce('400');
+    vi.spyOn(window, 'prompt').mockReturnValueOnce('이미지 설명').mockReturnValueOnce('   ').mockReturnValueOnce('400');
 
     await import('./index');
 
     await vi.waitFor(() => expect(screen.getAllByRole('button')).toHaveLength(3));
     const [, altButton, resizeButton] = screen.getAllByRole('button');
+    altButton.click();
+    expect(image.alt).toBe('이미지 설명');
     altButton.click();
     expect(image.alt).toBe('이미지 설명');
     resizeButton.click();

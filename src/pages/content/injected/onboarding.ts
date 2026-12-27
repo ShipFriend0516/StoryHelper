@@ -5,7 +5,7 @@ const ONBOARDED_KEY = 'sh_onboarded';
 const STYLE_ID = 'sh-onboarding-style';
 const OVERLAY_ID = 'sh-onboarding-overlay';
 const HINT_ID = 'sh-onboarding-hint';
-const TARGET_SELECTORS = ['#altTager', '#sh-image-sizer-btn', `#${TOOLBAR_BTN_ID}`];
+const TARGET_SELECTORS = ['#sh-toc', '#altTager', '#sh-image-sizer-btn', `#${TOOLBAR_BTN_ID}`];
 const DISPLAY_MS = 8000;
 const PAD = 4;
 

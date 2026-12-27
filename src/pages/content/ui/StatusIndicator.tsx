@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FEATURES } from '@src/shared/config/features';
-import { AltTag, Command, ImageScale, SEO, SidebarView, TextCounter } from '@pages/content/injected/components/SVG';
+import {
+  AltTag,
+  Command,
+  ImageScale,
+  SEO,
+  SidebarView,
+  TableOfContents,
+  TextCounter,
+} from '@pages/content/injected/components/SVG';
 
 const FEATURE_ICONS: Record<string, string> = {
   func_0: Command,
@@ -9,6 +17,7 @@ const FEATURE_ICONS: Record<string, string> = {
   func_3: TextCounter,
   func_4: SEO,
   func_5: SidebarView,
+  func_6: TableOfContents,
 };
 
 const features = FEATURES.map(f => ({

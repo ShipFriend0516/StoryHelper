@@ -1,3 +1,4 @@
+import tableOfContents from './tableOfContents';
 import keyMapping from '@pages/content/injected/keymap';
 import textCounter from '@pages/content/injected/textCounter';
 import altTager from '@pages/content/injected/altTager';
@@ -8,7 +9,7 @@ import onboarding from '@pages/content/injected/onboarding';
 
 (async () => {
   // Preserve toolbar insertion order while isolating initialization failures.
-  for (const feature of [keyMapping, altTager, imageSize, checkSEO, textCounter, previewSideView]) {
+  for (const feature of [keyMapping, altTager, imageSize, tableOfContents, checkSEO, textCounter, previewSideView]) {
     try {
       await feature();
     } catch (error) {

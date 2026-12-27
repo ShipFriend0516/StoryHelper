@@ -1,4 +1,19 @@
 {
+  "toc_label": {
+    "message": "TOC"
+  },
+  "feature_toc": {
+    "message": "Create or update table of contents"
+  },
+  "toc_exists": {
+    "message": "An existing table of contents was found. No changes made."
+  },
+  "toc_empty": {
+    "message": "Add a heading first."
+  },
+  "seo_jump": {
+    "message": "Go to issue"
+  },
   "extensionName": {
     "description": "Extension name",
     "message": "StoryHelper - Tistory Writing Productivity Tool | Tistory Extension"
@@ -273,7 +288,7 @@
   },
   "seo_missing_alt": {
     "description": "Missing alt attribute SEO message",
-    "message": "Some images are missing alt attributes."
+    "message": "Some images have missing or blank alt text."
   },
   "seo_multiple_h1": {
     "description": "Multiple H1 SEO message",
